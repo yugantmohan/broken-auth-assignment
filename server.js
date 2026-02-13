@@ -15,7 +15,7 @@ const otpStore = {};
 // Middleware
 app.use(requestLogger);
 app.use(express.json());
-
+app.use(cookieParser()); // this was never used before
 
 app.get("/", (req, res) => {
   res.json({
@@ -29,7 +29,9 @@ app.get("/", (req, res) => {
 app.post("/auth/login", (req, res) => {
   try {
     const { email, password } = req.body;
-
+    //Testing to see if the logs are actually hitting /auth/login
+    console.log("LOGIN ROUTE HIT");
+    console.log("BODY:", req.body);
     if (!email || !password) {
       return res.status(400).json({ error: "Email and password required" });
     }
@@ -49,7 +51,8 @@ app.post("/auth/login", (req, res) => {
     // Store OTP
     otpStore[loginSessionId] = otp;
 
-    console.log(`[OTP] Session ${loginSessionId} generated`);
+    //OTP: ${otp} added to console.log() as it was never printed
+    console.log(`[OTP] Session ${loginSessionId} generated, OTP: ${otp}`);
 
     return res.status(200).json({
       message: "OTP sent",
@@ -68,9 +71,7 @@ app.post("/auth/verify-otp", (req, res) => {
     const { loginSessionId, otp } = req.body;
 
     if (!loginSessionId || !otp) {
-      return res
-        .status(400)
-        .json({ error: "loginSessionId and otp required" });
+      return res.status(400).json({ error: "loginSessionId and otp required" });
     }
 
     const session = loginSessions[loginSessionId];
@@ -83,9 +84,23 @@ app.post("/auth/verify-otp", (req, res) => {
       return res.status(401).json({ error: "Session expired" });
     }
 
+    // We use otpStore to get the otp and changed it to number
+    // We use {req.body} to get otp in json and then convert it into number
+    // We were comparing string type to number type before hence changing them both to Number
+    const storedOTP = Number(otpStore[loginSessionId]);
+    const providedOTP = Number(otp);
+
+    // if storedOTP value is NaN then it will fail
+    if (!storedOTP || providedOTP !== storedOTP) {
+      return res.status(401).json({ error: "Invalid OTP" });
+    }
+
+    /*
+    removing this as there is no strict numerical verification using parseInt as seen in Number()
     if (parseInt(otp) !== otpStore[loginSessionId]) {
       return res.status(401).json({ error: "Invalid OTP" });
     }
+    */
 
     res.cookie("session_token", loginSessionId, {
       httpOnly: true,
@@ -109,15 +124,19 @@ app.post("/auth/verify-otp", (req, res) => {
 
 app.post("/auth/token", (req, res) => {
   try {
-    const token = req.headers.authorization;
+    // Read session ID from cookie instead of Authorization header
+    const sessionId = req.cookies.session_token;
 
-    if (!token) {
+    //removing this as the test command is using cookie that was generated instead of authorization header
+    //const token = req.headers.authorization;
+
+    if (!sessionId) {
       return res
         .status(401)
         .json({ error: "Unauthorized - valid session required" });
     }
 
-    const session = loginSessions[token.replace("Bearer ", "")];
+    const session = loginSessions[sessionId];
 
     if (!session) {
       return res.status(401).json({ error: "Invalid session" });
@@ -129,12 +148,12 @@ app.post("/auth/token", (req, res) => {
     const accessToken = jwt.sign(
       {
         email: session.email,
-        sessionId: token,
+        sessionId: sessionId,
       },
       secret,
       {
         expiresIn: "15m",
-      }
+      },
     );
 
     return res.status(200).json({
@@ -154,7 +173,7 @@ app.get("/protected", authMiddleware, (req, res) => {
   return res.json({
     message: "Access granted",
     user: req.user,
-    success_flag: `FLAG-${Buffer.from(req.user.email + "_COMPLETED_ASSIGNMENT").toString('base64')}`,
+    success_flag: `FLAG-${Buffer.from(req.user.email + "_COMPLETED_ASSIGNMENT").toString("base64")}`,
   });
 });
 

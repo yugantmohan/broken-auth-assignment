@@ -1,7 +1,6 @@
 const jwt = require("jsonwebtoken");
 
 module.exports = function (req, res, next) {
-  
   const token = req.headers.authorization;
 
   if (!token) {
@@ -12,6 +11,8 @@ module.exports = function (req, res, next) {
     const secret = process.env.JWT_SECRET || "default-secret-key";
     const decoded = jwt.verify(token.replace("Bearer ", ""), secret);
     req.user = decoded;
+    //middleware function needs next() func to properly follow the pipeline that express work on, request was not hitting /protected previously
+    next();
   } catch (error) {
     return res.status(401).json({ error: "Invalid token" });
   }

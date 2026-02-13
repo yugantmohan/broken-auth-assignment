@@ -1,0 +1,4 @@
+{"message":"OTP sent","loginSessionId":"sw6ld"}
+{"message":"OTP verified","sessionId":"sw6ld"}
+{"access_token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6Inl1Z2FudG1vaGFuQGdtYWlsLmNvbSIsInNlc3Npb25JZCI6InN3NmxkIiwiaWF0IjoxNzcwOTg4NzY4LCJleHAiOjE3NzA5ODk2Njh9.KgfZipvNXkBvcFh22cFaJQdcuWQbto85Tnq-O-jQGeA","expires_in":900}
+{"message":"Access granted","user":{"email":"yugantmohan@gmail.com","sessionId":"sw6ld","iat":1770988768,"exp":1770989668},"success_flag":"FLAG-eXVnYW50bW9oYW5AZ21haWwuY29tX0NPTVBMRVRFRF9BU1NJR05NRU5U"}
